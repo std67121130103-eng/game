@@ -1,0 +1,347 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ultra NASA V2 🚀</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+height:100vh;
+background:radial-gradient(circle,#020111,#000);
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+overflow:hidden;
+}
+
+/* STAR FIELD */
+
+.stars{
+position:fixed;
+width:200%;
+height:200%;
+background:url("https://www.transparenttextures.com/patterns/stardust.png");
+animation:moveStars 120s linear infinite;
+z-index:-1;
+}
+
+@keyframes moveStars{
+from{transform:translateY(0)}
+to{transform:translateY(-2000px)}
+}
+
+/* CARD */
+
+.card{
+width:370px;
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(12px);
+padding:25px;
+border-radius:20px;
+box-shadow:0 0 30px rgba(0,200,255,0.6);
+text-align:center;
+}
+
+/* HUD */
+
+.hud{
+display:flex;
+justify-content:space-between;
+margin-bottom:10px;
+font-size:16px;
+}
+
+/* GAME AREA */
+
+.game-area{
+width:100%;
+height:260px;
+background:linear-gradient(#000428,#004e92);
+border-radius:15px;
+position:relative;
+overflow:hidden;
+box-shadow:0 0 20px rgba(0,200,255,0.6);
+}
+
+/* STAR */
+
+.star{
+position:absolute;
+font-size:32px;
+cursor:pointer;
+animation:fall linear;
+filter:drop-shadow(0 0 10px gold);
+}
+
+@keyframes fall{
+from{top:-40px}
+to{top:270px}
+}
+
+/* BUTTONS */
+
+button{
+margin-top:12px;
+padding:10px 25px;
+border:none;
+border-radius:25px;
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+color:white;
+font-size:16px;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.08);
+}
+
+/* BACK BUTTON */
+
+.back{
+background:linear-gradient(45deg,#ff4fd8,#6c63ff);
+}
+
+/* PARTICLE */
+
+.spark{
+position:absolute;
+pointer-events:none;
+animation:spark 1s forwards;
+}
+
+@keyframes spark{
+to{
+transform:translate(var(--x),var(--y));
+opacity:0;
+}
+}
+
+/* RESULT SCREEN */
+
+.result{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.92);
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+opacity:0;
+pointer-events:none;
+transition:0.5s;
+}
+
+.result.show{
+opacity:1;
+pointer-events:auto;
+}
+
+.result img{
+width:220px;
+border-radius:20px;
+margin-top:20px;
+box-shadow:0 0 25px pink;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<div class="card">
+
+<h2>🚀 NASA Mission</h2>
+<p>จับดาวจากอวกาศให้ได้มากที่สุด</p>
+
+<div class="hud">
+<span>⭐ Score: <span id="score">0</span></span>
+<span>⏱ Time: <span id="time">30</span></span>
+</div>
+
+<div class="game-area" id="gameArea"></div>
+
+<button onclick="startGame()">🚀 เริ่มภารกิจ</button>
+<br>
+<button class="back" onclick="location.href='home.html'">⬅ กลับหน้า Home</button>
+
+</div>
+
+<div class="result" id="result">
+
+<h1>🏁 ภารกิจจบแล้ว!</h1>
+
+<p id="message"></p>
+
+<img src="1.jpg">
+
+<br><br>
+
+<button onclick="location.reload()">🔁 เล่นอีกครั้ง</button>
+<button class="back" onclick="location.href='home.html'">⬅ กลับหน้า Home</button>
+
+</div>
+
+<script>
+
+let score=0
+let time=30
+let running=false
+
+function startGame(){
+
+score=0
+time=30
+running=true
+
+document.getElementById("score").innerText=score
+document.getElementById("time").innerText=time
+
+timer()
+spawnStar()
+
+}
+
+/* TIMER */
+
+function timer(){
+
+let interval=setInterval(()=>{
+
+time--
+
+document.getElementById("time").innerText=time
+
+if(time<=0){
+
+running=false
+clearInterval(interval)
+
+endGame()
+
+}
+
+},1000)
+
+}
+
+/* STAR SPAWN */
+
+function spawnStar(){
+
+if(!running) return
+
+let area=document.getElementById("gameArea")
+
+let star=document.createElement("div")
+
+star.className="star"
+star.innerHTML="⭐"
+
+star.style.left=Math.random()*90+"%"
+
+let duration=2+Math.random()*2
+
+star.style.animationDuration=duration+"s"
+
+star.onclick=function(){
+
+explode(star)
+
+score++
+
+document.getElementById("score").innerText=score
+
+star.remove()
+
+}
+
+area.appendChild(star)
+
+setTimeout(()=>{
+star.remove()
+},duration*1000)
+
+setTimeout(spawnStar,650)
+
+}
+
+/* EFFECT */
+
+function explode(star){
+
+for(let i=0;i<14;i++){
+
+let spark=document.createElement("div")
+
+spark.className="spark"
+spark.innerHTML="✨"
+
+let x=(Math.random()-0.5)*120+"px"
+let y=(Math.random()-0.5)*120+"px"
+
+spark.style.setProperty("--x",x)
+spark.style.setProperty("--y",y)
+
+spark.style.left=star.style.left
+spark.style.top=star.style.top
+
+document.getElementById("gameArea").appendChild(spark)
+
+setTimeout(()=>spark.remove(),1000)
+
+}
+
+}
+
+/* END GAME */
+
+function endGame(){
+
+let message=""
+
+if(score>=25){
+message="🚀 สุดยอดมาก! คุณคือผู้พิชิตจักรวาล!"
+}
+else if(score>=15){
+message="⭐ เก่งมาก! ภารกิจสำเร็จได้ดี!"
+}
+else if(score>=8){
+message="🌌 ดีมาก! อีกนิดเดียวจะเก่งขึ้น!"
+}
+else{
+message="💖 ไม่เป็นไรนะ ครั้งหน้าต้องทำได้ดีกว่านี้แน่นอน!"
+}
+
+document.getElementById("message").innerText=
+"คะแนนของคุณ: "+score+" ดาว ⭐\n\n"+message
+
+document.getElementById("result").classList.add("show")
+
+}
+
+</script>
+
+</body>
+</html>
+```

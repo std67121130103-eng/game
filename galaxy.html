@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Love Game 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:radial-gradient(circle at center,#08102b,#000);
+color:white;
+text-align:center;
+}
+
+/* STAR BACKGROUND */
+
+.stars{
+position:fixed;
+width:100%;
+height:100%;
+background:url("https://www.transparenttextures.com/patterns/stardust.png");
+animation:moveStars 120s linear infinite;
+z-index:-1;
+}
+
+@keyframes moveStars{
+from{transform:translateY(0)}
+to{transform:translateY(-2000px)}
+}
+
+/* HUD */
+
+.hud{
+position:absolute;
+top:25px;
+left:50%;
+transform:translateX(-50%);
+width:260px;
+}
+
+.score{
+font-size:18px;
+margin-bottom:6px;
+}
+
+.bar{
+width:100%;
+height:8px;
+background:rgba(255,255,255,0.2);
+border-radius:20px;
+overflow:hidden;
+}
+
+.progress{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#ff4fd8,#ff89f3);
+transition:0.4s;
+}
+
+/* ดาว */
+
+.star{
+position:absolute;
+font-size:34px;
+cursor:pointer;
+animation:float 3s ease-in-out infinite;
+filter:drop-shadow(0 0 10px gold);
+transition:0.3s;
+}
+
+.star:hover{
+transform:scale(1.3) rotate(15deg);
+}
+
+@keyframes float{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-12px)}
+}
+
+/* ระเบิดหัวใจ */
+
+.heart{
+position:absolute;
+font-size:22px;
+pointer-events:none;
+animation:boom 1s forwards;
+}
+
+@keyframes boom{
+to{
+transform:translate(var(--x),var(--y)) scale(1.4);
+opacity:0;
+}
+}
+
+/* หัวใจลอย */
+
+.floatHeart{
+position:absolute;
+font-size:22px;
+color:#ff6bd6;
+animation:floatUp 6s linear infinite;
+}
+
+@keyframes floatUp{
+from{transform:translateY(100vh)}
+to{transform:translateY(-100vh)}
+}
+
+/* MESSAGE */
+
+.message{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%) scale(0.7);
+opacity:0;
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(15px);
+padding:40px;
+border-radius:20px;
+box-shadow:0 0 40px rgba(255,100,255,0.5);
+transition:1s;
+width:320px;
+}
+
+.message.show{
+opacity:1;
+transform:translate(-50%,-50%) scale(1);
+}
+
+.message h1{
+font-size:36px;
+color:#ff6bd6;
+}
+
+.message p{
+margin-top:10px;
+line-height:1.6;
+}
+
+/* PHOTO */
+
+.photo{
+margin-top:20px;
+width:200px;
+border-radius:20px;
+box-shadow:0 0 25px pink;
+}
+
+/* BUTTON */
+
+.back{
+position:absolute;
+bottom:30px;
+left:50%;
+transform:translateX(-50%);
+padding:12px 35px;
+border:none;
+border-radius:25px;
+background:linear-gradient(45deg,#ff4fd8,#6c63ff);
+color:white;
+font-size:16px;
+cursor:pointer;
+box-shadow:0 0 20px rgba(255,100,255,0.8);
+transition:0.3s;
+}
+
+.back:hover{
+transform:translateX(-50%) scale(1.1);
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+.message{
+width:90%;
+padding:30px;
+}
+
+.photo{
+width:150px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+
+<div class="hud">
+
+<div class="score">
+⭐ เก็บดาว: <span id="score">0</span>/5
+</div>
+
+<div class="bar">
+<div class="progress" id="progress"></div>
+</div>
+
+</div>
+
+<div class="message" id="msg">
+
+<h1>💖 เซอร์ไพรส์!</h1>
+
+<p>
+ห้าาาาา หาาาา  
+เหนื่อยไหมคับบ  ✨  
+พักผ่อนนนนะครับ
+</p>
+
+<img src="3.jpg">
+
+</div>
+
+<button class="back" onclick="location.href='home.html'">
+⬅ กลับหน้า Home
+</button>
+
+<script>
+
+let score=0
+
+function createStar(){
+
+let star=document.createElement("div")
+
+star.className="star"
+star.innerHTML="⭐"
+
+star.style.left=Math.random()*90+"%"
+star.style.top=Math.random()*80+"%"
+
+star.onclick=function(){
+
+explode(star)
+
+score++
+
+document.getElementById("score").innerText=score
+
+document.getElementById("progress").style.width=(score/5*100)+"%"
+
+star.remove()
+
+if(score>=5){
+showMessage()
+}
+
+createStar()
+
+}
+
+document.body.appendChild(star)
+
+}
+
+/* ระเบิดหัวใจ */
+
+function explode(star){
+
+for(let i=0;i<25;i++){
+
+let heart=document.createElement("div")
+
+heart.className="heart"
+
+heart.innerHTML="💖"
+
+let x=(Math.random()-0.5)*200+"px"
+let y=(Math.random()-0.5)*200+"px"
+
+heart.style.setProperty("--x",x)
+heart.style.setProperty("--y",y)
+
+heart.style.left=star.style.left
+heart.style.top=star.style.top
+
+document.body.appendChild(heart)
+
+setTimeout(()=>heart.remove(),1000)
+
+}
+
+}
+
+/* แสดงข้อความ */
+
+function showMessage(){
+
+document.getElementById("msg").classList.add("show")
+
+}
+
+/* หัวใจลอย */
+
+setInterval(()=>{
+
+let heart=document.createElement("div")
+
+heart.className="floatHeart"
+
+heart.innerHTML="💗"
+
+heart.style.left=Math.random()*100+"%"
+
+document.body.appendChild(heart)
+
+setTimeout(()=>heart.remove(),6000)
+
+},900)
+
+/* เริ่มเกม */
+
+for(let i=0;i<3;i++){
+createStar()
+}
+
+</script>
+
+</body>
+</html>

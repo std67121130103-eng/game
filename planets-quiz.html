@@ -1,0 +1,277 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Planet Quiz V2 🪐</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+height:100vh;
+background:radial-gradient(circle,#020111,#000);
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+overflow:hidden;
+}
+
+/* STAR BACKGROUND */
+
+body::before{
+content:"";
+position:absolute;
+width:200%;
+height:200%;
+background:url("https://www.transparenttextures.com/patterns/stardust.png");
+animation:stars 120s linear infinite;
+z-index:-1;
+}
+
+@keyframes stars{
+from{transform:translateY(0)}
+to{transform:translateY(-2000px)}
+}
+
+/* CARD */
+
+.card{
+width:380px;
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(12px);
+padding:25px;
+border-radius:20px;
+box-shadow:0 0 25px rgba(0,200,255,0.6);
+text-align:center;
+}
+
+/* PLANET */
+
+.planet{
+font-size:70px;
+animation:spin 10s linear infinite;
+margin-bottom:10px;
+}
+
+@keyframes spin{
+from{transform:rotate(0)}
+to{transform:rotate(360deg)}
+}
+
+/* BUTTON */
+
+button{
+margin-top:10px;
+padding:10px 20px;
+border:none;
+border-radius:20px;
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+transform:scale(1.08);
+}
+
+/* OPTIONS */
+
+.option{
+display:block;
+width:100%;
+margin:8px 0;
+padding:10px;
+border-radius:15px;
+border:none;
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+color:white;
+cursor:pointer;
+}
+
+/* RESULT */
+
+.result{
+display:none;
+}
+
+.result img{
+width:200px;
+border-radius:20px;
+margin-top:15px;
+box-shadow:0 0 20px pink;
+}
+
+.hidden{
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<!-- INTRO -->
+
+<div id="intro">
+
+<div class="planet">🪐</div>
+
+<h2>Planet Quiz</h2>
+
+<p>
+คุณพร้อมสำรวจความรู้เกี่ยวกับดาวเคราะห์หรือยัง?
+</p>
+
+<button onclick="startQuiz()">🚀 เริ่มภารกิจ</button>
+
+</div>
+
+<!-- QUIZ -->
+
+<div id="quiz" class="hidden">
+
+<h3 id="question"></h3>
+
+<div id="options"></div>
+
+</div>
+
+<!-- RESULT -->
+
+<div class="result" id="result">
+
+<h2>🎉 ภารกิจจบแล้ว!</h2>
+
+<p id="scoreText"></p>
+
+<img src="2.jpg">
+
+<br>
+
+<button onclick="location.reload()">เล่นอีกครั้ง</button>
+<button onclick="location.href='home.html'">⬅ กลับหน้า Home</button>
+
+</div>
+
+</div>
+
+<script>
+
+let questions=[
+{
+q:"ดาวเคราะห์ดวงไหนใหญ่ที่สุดในระบบสุริยะ?",
+a:["โลก","พฤหัสบดี","อังคาร","ศุกร์"],
+c:1
+},
+{
+q:"ดาวเคราะห์ดวงไหนอยู่ใกล้ดวงอาทิตย์ที่สุด?",
+a:["พุธ","ศุกร์","โลก","เสาร์"],
+c:0
+},
+{
+q:"ดาวเคราะห์ดวงไหนมีวงแหวนสวยที่สุด?",
+a:["เสาร์","โลก","อังคาร","พุธ"],
+c:0
+},
+{
+q:"ดาวเคราะห์ดวงไหนเรียกว่าดาวแดง?",
+a:["ศุกร์","อังคาร","พฤหัสบดี","เนปจูน"],
+c:1
+},
+{
+q:"โลกเป็นดาวเคราะห์ลำดับที่เท่าไรจากดวงอาทิตย์?",
+a:["2","3","4","5"],
+c:1
+}
+]
+
+let index=0
+let score=0
+
+function startQuiz(){
+
+document.getElementById("intro").style.display="none"
+document.getElementById("quiz").classList.remove("hidden")
+
+loadQuestion()
+
+}
+
+function loadQuestion(){
+
+let q=questions[index]
+
+document.getElementById("question").innerText=q.q
+
+let html=""
+
+q.a.forEach((opt,i)=>{
+
+html+=`<button class="option" onclick="answer(${i})">${opt}</button>`
+
+})
+
+document.getElementById("options").innerHTML=html
+
+}
+
+function answer(i){
+
+if(i===questions[index].c){
+score++
+}
+
+index++
+
+if(index<questions.length){
+loadQuestion()
+}
+else{
+endQuiz()
+}
+
+}
+
+function endQuiz(){
+
+document.getElementById("quiz").style.display="none"
+
+document.getElementById("result").style.display="block"
+
+let message=""
+
+if(score==5){
+message="ไปอ่านหนังสือด่วนนนน 🚀"
+}
+else if(score>=3){
+message="ได้กี่คะแนนนี้ 🌌"
+}
+else{
+message="ไม่เป็นไร ลองเล่นดู 🪐"
+}
+
+document.getElementById("scoreText").innerText=
+"คุณตอบถูก "+score+" จาก 5 ข้อ\n"+message
+
+}
+
+</script>
+
+</body>
+</html>
+```
